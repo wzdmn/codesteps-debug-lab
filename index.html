@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeSteps — Learn debugging by fixing real bugs</title>
+<meta name="description" content="CodeSteps is an offline, interactive debugging lab: fix 14 realistic JavaScript and Python bugs, use hints wisely, build a streak, and get a skill-by-skill report.">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111830; --card:#161f3d; --card2:#1b2750; --ink:#eef2ff; --muted:#aab6dd;
+  --accent:#5eead4; --accent2:#818cf8; --warn:#fbbf24; --bad:#fb7185; --good:#34d399;
+  --border:#2b3866; --code:#0a0f22; --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1100px 600px at 85% -10%,#26357a 0,transparent 60%),radial-gradient(900px 500px at -10% 10%,#134e4a 0,transparent 55%),var(--bg);color:var(--ink);line-height:1.55;min-height:100vh}
+a{color:var(--accent)}
+.skip{position:absolute;left:-9999px;top:0;background:var(--accent);color:#06251f;padding:.6rem 1rem;border-radius:0 0 10px 0;font-weight:700;z-index:10}
+.skip:focus{left:0}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px 64px}
+header.top{display:flex;align-items:center;gap:14px;padding:22px 0 6px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.logo svg{flex:none}
+.logo b{font-size:1.35rem;letter-spacing:.2px}
+.logo span{display:block;font-size:.82rem;color:var(--muted);font-weight:400}
+.top .spacer{flex:1}
+.pill{border:1px solid var(--border);background:rgba(22,31,61,.75);color:var(--muted);border-radius:999px;padding:.35rem .8rem;font-size:.85rem}
+.pill b{color:var(--ink)}
+.hero{padding:38px 0 10px;max-width:760px}
+.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;margin:.2rem 0 .8rem}
+.hero h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:1.08rem;margin:.4rem 0 1.2rem}
+.eyebrow{color:var(--accent);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.78rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:22px 0}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.card h3{margin:.1rem 0 .45rem;font-size:1.05rem}
+.card p{color:var(--muted);margin:.3rem 0;font-size:.95rem}
+.card .big{font-size:1.9rem;font-weight:800}
+.btn{appearance:none;border:1px solid transparent;border-radius:12px;padding:.8rem 1.25rem;font-size:1rem;font-weight:700;cursor:pointer;background:linear-gradient(90deg,var(--accent),#38bdf8);color:#04231d;transition:transform .08s ease,filter .15s ease}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(1px)}
+.btn.secondary{background:transparent;color:var(--ink);border-color:var(--border)}
+.btn.secondary:hover{border-color:var(--accent);filter:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:8px 0 4px}
+.how div{border:1px dashed var(--border);border-radius:12px;padding:14px;color:var(--muted);font-size:.93rem}
+.how b{color:var(--ink);display:block;margin-bottom:4px}
+kbd{background:#0a0f22;border:1px solid var(--border);border-bottom-width:3px;border-radius:6px;padding:.05rem .4rem;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em;color:var(--ink)}
+/* quiz */
+.hud{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 12px}
+.hud .stat{background:rgba(22,31,61,.85);border:1px solid var(--border);border-radius:12px;padding:.5rem .9rem;font-size:.92rem;color:var(--muted)}
+.hud .stat b{color:var(--ink);font-size:1.05rem}
+.progress{height:12px;background:#0a0f22;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin:6px 0 18px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s ease}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tag{font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:.22rem .65rem;border:1px solid var(--border);color:var(--muted)}
+.tag.lang{color:#06251f;background:var(--accent);border-color:transparent}
+.tag.diff-easy{color:var(--good)} .tag.diff-medium{color:var(--warn)} .tag.diff-hard{color:var(--bad)}
+.quiz h2{margin:.3rem 0 .4rem;font-size:1.55rem}
+.scenario{color:var(--muted);margin:.2rem 0 14px}
+pre.code{background:var(--code);border:1px solid var(--border);border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.94rem;line-height:1.6;color:#dbe7ff;margin:0 0 16px;white-space:pre}
+pre.code .ln{color:#5b6b9c;user-select:none}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:700;margin-bottom:10px;font-size:1.02rem}
+.options{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:rgba(10,15,34,.55);color:var(--ink);border:1.5px solid var(--border);border-radius:12px;padding:13px 15px;font-size:.98rem;cursor:pointer;font-family:inherit}
+.opt:hover{border-color:var(--accent2)}
+.opt .key{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--border);display:grid;place-items:center;font-weight:800;font-size:.85rem;color:var(--muted)}
+.opt code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;color:#bae6fd}
+.opt[aria-checked="true"]{border-color:var(--accent);background:rgba(94,234,212,.1)}
+.opt[aria-checked="true"] .key{background:var(--accent);color:#06251f;border-color:transparent}
+.opt.correct{border-color:var(--good);background:rgba(52,211,153,.13)}
+.opt.wrong{border-color:var(--bad);background:rgba(251,113,133,.12);opacity:.75}
+.opt:disabled{cursor:default}
+.feedback{border-radius:12px;padding:15px 17px;margin:16px 0;border:1px solid var(--border);display:none}
+.feedback.show{display:block}
+.feedback.good{border-color:var(--good);background:rgba(52,211,153,.1)}
+.feedback.bad{border-color:var(--bad);background:rgba(251,113,133,.1)}
+.feedback.hintbox{border-color:var(--warn);background:rgba(251,191,36,.08)}
+.feedback h4{margin:.1rem 0 .4rem}
+.feedback p{margin:.35rem 0;color:var(--ink)}
+.feedback .muted{color:var(--muted)}
+.quizbar{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.quizbar .spacer{flex:1}
+.keys{color:var(--muted);font-size:.87rem;margin-top:14px}
+/* report */
+.report-head{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+.grade{width:118px;height:118px;border-radius:50%;display:grid;place-items:center;text-align:center;background:conic-gradient(var(--accent) calc(var(--pct)*1%),#0a0f22 0);flex:none}
+.grade i{width:96px;height:96px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal}
+.grade b{font-size:1.7rem;display:block;line-height:1}
+.grade small{color:var(--muted)}
+.skill{margin:12px 0}
+.skill .row{display:flex;justify-content:space-between;gap:12px;font-size:.95rem}
+.skill .bar{height:10px;background:#0a0f22;border:1px solid var(--border);border-radius:999px;overflow:hidden;margin-top:5px}
+.skill .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.review{margin:10px 0;border:1px solid var(--border);border-radius:12px;padding:13px 16px;background:rgba(10,15,34,.45)}
+.review summary{cursor:pointer;font-weight:650}
+.review p{color:var(--muted)}
+.ok{color:var(--good);font-weight:800}.miss{color:var(--warn);font-weight:800}
+footer{color:var(--muted);font-size:.88rem;border-top:1px solid var(--border);margin-top:44px;padding-top:16px}
+[hidden]{display:none!important}
+@media (max-width:640px){.hero{padding-top:22px}.opt{padding:12px}.btn{width:100%}.quizbar .btn{width:auto;flex:1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<div class="wrap">
+<header class="top">
+  <a class="logo" href="#" id="homeLink" aria-label="CodeSteps home">
+    <svg width="42" height="42" viewBox="0 0 48 48" role="img" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="#161f3d" stroke="#2b3866"/><path d="M17 16 9 24l8 8M31 16l8 8-8 8" fill="none" stroke="#5eead4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="24" r="2.6" fill="#818cf8"/></svg>
+    <span><b>CodeSteps</b><span>learn debugging by fixing real bugs</span></span>
+  </a>
+  <div class="spacer"></div>
+  <span class="pill"><b>14</b> challenges · JS + Python</span>
+  <span class="pill">Works <b>offline</b> · no sign-up</span>
+</header>
+
+<main id="main">
+  <!-- START -->
+  <section id="screen-start" aria-labelledby="start-h">
+    <div class="hero">
+      <p class="eyebrow">A debugging lab for new programmers</p>
+      <h1 id="start-h" tabindex="-1">Reading code is a skill.<br><span class="grad">Fixing it is a superpower.</span></h1>
+      <p>Most tutorials teach you to write code from a blank page. Real programming is the opposite: something is broken, the clock is ticking, and you have to find the one line that lies. CodeSteps trains exactly that — 14 short, realistic JavaScript and Python bugs, each with a fix to choose, hints that cost points, and a report that shows which skills to practise next.</p>
+      <div class="actions">
+        <button class="btn" id="startFull">Start the full lab — 14 bugs</button>
+        <button class="btn secondary" id="startDemo">Quick demo — 3 sample bugs</button>
+      </div>
+      <p class="keys">Keyboard friendly: <kbd>1</kbd>–<kbd>4</kbd> pick an answer · <kbd>H</kbd> hint · <kbd>Enter</kbd> check / next · <kbd>R</kbd> restart on the report.</p>
+    </div>
+
+    <div class="grid" aria-label="How scoring works">
+      <div class="card"><div class="big">100</div><h3>Points per bug</h3><p>A clean first-try fix earns the full 100. Each wrong attempt costs 20 (a solved bug always earns at least 10).</p></div>
+      <div class="card"><div class="big">−15 / −25</div><h3>Hints have a price</h3><p>Two hints per bug: a nudge, then a near-answer. Using them is smart — it just is not free.</p></div>
+      <div class="card"><div class="big">+10</div><h3>Streak bonus</h3><p>Fix three or more in a row on the first try and every further clean fix adds a 10-point streak bonus.</p></div>
+      <div class="card"><div class="big">6</div><h3>Skill areas</h3><p>Loops, conditionals, collections, strings, functions, and async logic — your final report breaks down each one.</p></div>
+    </div>
+
+    <h2>How a round works</h2>
+    <div class="how">
+      <div><b>1 · Read the symptom</b>A teammate reports what the code does wrong. Read the snippet like a detective.</div>
+      <div><b>2 · Pick the real fix</b>Four plausible fixes — only one addresses the root cause, not the symptom.</div>
+      <div><b>3 · Learn the why</b>Every answer comes with an explanation and the corrected line, right or wrong.</div>
+      <div><b>4 · Get your report</b>Score, streak, first-try accuracy, and a per-skill breakdown with a next step.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="screen-quiz" class="quiz" hidden aria-labelledby="q-title">
+    <div class="hud" role="status" aria-label="Session status">
+      <span class="stat" id="hud-mode">Full lab</span>
+      <span class="stat">Challenge <b id="hud-pos">1 / 14</b></span>
+      <span class="stat">Score <b id="hud-score">0</b></span>
+      <span class="stat">Streak <b id="hud-streak">0</b></span>
+      <span class="stat">Time <b id="hud-time">0:00</b></span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><i id="progress-fill"></i></div>
+
+    <div class="card">
+      <div class="meta" id="q-meta"></div>
+      <h2 id="q-title" tabindex="-1"></h2>
+      <p class="scenario" id="q-scenario"></p>
+      <pre class="code" id="q-code" aria-label="Buggy code"></pre>
+      <fieldset>
+        <legend id="q-question"></legend>
+        <div class="options" id="q-options" role="radiogroup" aria-labelledby="q-question"></div>
+      </fieldset>
+      <div class="feedback hintbox" id="hint-box" aria-live="polite"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="quizbar">
+        <button class="btn secondary" id="hintBtn">Hint (−15)</button>
+        <div class="spacer"></div>
+        <button class="btn secondary" id="quitBtn">End session</button>
+        <button class="btn" id="checkBtn" disabled>Check fix</button>
+        <button class="btn" id="nextBtn" hidden>Next bug →</button>
+      </div>
+      <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> or <kbd>A</kbd>–<kbd>D</kbd> select · <kbd>H</kbd> hint · <kbd>Enter</kbd> check / next</p>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section id="screen-report" hidden aria-labelledby="r-title">
+    <p class="eyebrow">Session report</p>
+    <h2 id="r-title" tabindex="-1" style="font-size:2rem;margin:.2rem 0 1rem">Your debugging report</h2>
+    <div class="card">
+      <div class="report-head">
+        <div class="grade" id="r-grade-ring"><i><span><b id="r-grade">—</b><small id="r-pct"></small></span></i></div>
+        <div style="flex:1;min-width:240px">
+          <p id="r-summary" style="margin:.2rem 0;color:var(--muted)"></p>
+          <div class="hud" style="margin:10px 0 0">
+            <span class="stat">Score <b id="r-score"></b></span>
+            <span class="stat">First-try <b id="r-first"></b></span>
+            <span class="stat">Best streak <b id="r-streak"></b></span>
+            <span class="stat">Hints used <b id="r-hints"></b></span>
+            <span class="stat">Time <b id="r-time"></b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px">Skill breakdown</h3>
+    <div class="card" id="r-skills"></div>
+    <p id="r-advice" style="color:var(--muted)"></p>
+
+    <h3 style="margin-top:28px">Review every bug</h3>
+    <div id="r-review"></div>
+
+    <div class="actions">
+      <button class="btn" id="restartBtn">Restart — same mode (R)</button>
+      <button class="btn secondary" id="copyBtn">Copy summary</button>
+      <button class="btn secondary" id="homeBtn">Back to start</button>
+    </div>
+    <p class="keys" id="copy-note" aria-live="polite"></p>
+  </section>
+</main>
+
+<footer>
+  CodeSteps · Built for BUILD 4 ALL, December 2026 · One self-contained HTML file — no accounts, no tracking, no network calls. Open it from disk and it just works.
+</footer>
+</div>
+
+<script id="core">
+"use strict";
+/* ================= CodeSteps core: data + pure session logic =================
+   Kept free of DOM access so tests/run-tests.js can extract and verify it. */
+var HINT_COSTS = [15, 25];        // first hint, second hint
+var BASE_POINTS = 100;
+var WRONG_COST = 20;
+var MIN_POINTS = 10;
+var STREAK_BONUS = 10;
+var STREAK_THRESHOLD = 3;
+
+var CHALLENGES = [
+{id:"off-by-one",title:"The loop that reads one too far",lang:"JavaScript",category:"Loops & bounds",difficulty:"easy",
+ scenario:"A teammate prints a shopping list. The last line always says “undefined”, and nobody added an extra item.",
+ code:"const items = [\"milk\", \"eggs\", \"rice\"];\nfor (let i = 0; i <= items.length; i++) {\n  console.log(items[i]);\n}",
+ question:"Which change fixes the bug at its root?",
+ options:["Change <code>i &lt;= items.length</code> to <code>i &lt; items.length</code>","Start the loop at <code>i = 1</code> instead of <code>0</code>","Wrap the log in <code>if (items[i])</code> so undefined is hidden","Push an empty string onto <code>items</code> before looping"],
+ answer:0,
+ hints:["Valid indexes for a 3-item array are 0, 1 and 2. What values does i take?","items.length is 3, so i &lt;= 3 lets i reach 3 — one past the last index."],
+ explanation:"Array indexes run from 0 to length − 1. The condition i &lt;= items.length lets i equal 3, and items[3] does not exist, so it prints undefined. Hiding the symptom with an if would work, but the loop itself is still wrong.",
+ fix:"for (let i = 0; i < items.length; i++) { ... }"},
+{id:"mutable-default",title:"The shopping cart that remembers strangers",lang:"Python",category:"Functions & scope",difficulty:"medium",
+ scenario:"Every new customer somehow starts with the previous customer's items already in their cart.",
+ code:"def add_to_cart(item, cart=[]):\n    cart.append(item)\n    return cart\n\nprint(add_to_cart(\"apple\"))   # ['apple']\nprint(add_to_cart(\"banana\"))  # ['apple', 'banana'] ?!",
+ question:"Why does the second cart contain the apple, and what is the standard fix?",
+ options:["append() is broken; use cart = cart + [item] with the same default","Python creates the default list once, at function definition; use cart=None and create a fresh list inside","The two calls share a variable name; rename item in the second call","Lists are copied by reference from print(); print a copy instead"],
+ answer:1,
+ hints:["When is the default value [] actually created — on each call, or once?","Default arguments are evaluated once, when the def statement runs, so every call shares that one list."],
+ explanation:"Python evaluates default arguments once, when the function is defined. The same list object is reused on every call, so appends accumulate. The idiom is cart=None, then cart = [] inside the function when cart is None.",
+ fix:"def add_to_cart(item, cart=None):\n    if cart is None:\n        cart = []"},
+{id:"assignment-in-if",title:"Everyone is an admin now",lang:"JavaScript",category:"Conditionals",difficulty:"easy",
+ scenario:"A settings page suddenly shows the admin panel to every visitor, logged in or not.",
+ code:"let role = \"guest\";\nif (role = \"admin\") {\n  showAdminPanel();\n}",
+ question:"What is wrong with the condition?",
+ options:["Strings cannot be compared with = in JavaScript","showAdminPanel must be called with role as an argument","role should be declared with const so it cannot change","It assigns \"admin\" to role instead of comparing, and a non-empty string is always truthy"],
+ answer:3,
+ hints:["Count the equals signs. What does a single = do?","role = \"admin\" sets role, then the if tests the assigned value — \"admin\", which is truthy."],
+ explanation:"A single = is assignment, not comparison. The condition assigns \"admin\" and then tests that value, which is truthy, so the branch always runs — and role is now corrupted too. Compare with === (strict equality).",
+ fix:"if (role === \"admin\") { showAdminPanel(); }"},
+{id:"return-in-loop",title:"Only the first student gets graded",lang:"Python",category:"Loops & bounds",difficulty:"easy",
+ scenario:"The grader should total every score, but it always returns just the first one.",
+ code:"def total(scores):\n    result = 0\n    for s in scores:\n        result += s\n        return result\n\nprint(total([10, 20, 30]))  # 10, expected 60",
+ question:"Which fix makes total() add up all the scores?",
+ options:["Move return result out of the loop (dedent it to function level)","Replace return with print inside the loop","Initialise result = scores[0] before the loop","Use while instead of for so the loop cannot exit early"],
+ answer:0,
+ hints:["In Python, indentation is structure. Which block is the return inside?","return exits the whole function immediately — and it sits inside the for block."],
+ explanation:"The return is indented into the loop body, so the function exits after the first iteration. Dedenting return to function level lets the loop finish accumulating before returning.",
+ fix:"    for s in scores:\n        result += s\n    return result"},
+{id:"foreach-await",title:"“Done!” — before anything is done",lang:"JavaScript",category:"Async & logic",difficulty:"hard",
+ scenario:"An importer logs “All saved” instantly, yet the database fills up seconds later. Error handling never catches failures either.",
+ code:"async function importAll(rows) {\n  rows.forEach(async (row) => {\n    await save(row);\n  });\n  console.log(\"All saved\");\n}",
+ question:"Why doesn't the await inside forEach pause importAll?",
+ options:["await only works at the top level of a module","save() needs to return a number, not a Promise","forEach ignores the Promise each callback returns; use for...of with await, or Promise.all(rows.map(...))","console.log runs before async functions by design"],
+ answer:2,
+ hints:["What does forEach do with the value its callback returns?","An async callback returns a Promise. forEach throws those Promises away and moves on."],
+ explanation:"forEach was designed before Promises: it calls the callback and ignores its return value, so the awaits float free and “All saved” prints immediately. A for...of loop awaits each save in sequence; Promise.all(rows.map(row => save(row))) runs them in parallel and awaits the batch.",
+ fix:"for (const row of rows) { await save(row); }\n// or: await Promise.all(rows.map(r => save(r)));"},
+{id:"numeric-sort",title:"10 comes before 2",lang:"JavaScript",category:"Collections",difficulty:"medium",
+ scenario:"A leaderboard sorts scores and proudly ranks 10 above 2, 25 above 3. The numbers are correct; the order is not.",
+ code:"const scores = [10, 2, 25, 3];\nscores.sort();\nconsole.log(scores); // [10, 2, 25, 3]",
+ question:"Why is the order wrong, and what fixes it?",
+ options:["sort() only works on arrays shorter than 4; split the array first","Default sort converts values to strings and compares them alphabetically; pass (a, b) => a - b","The array must be reversed after sorting to get numeric order","Scores need parseInt before sorting because they are stored as text"],
+ answer:1,
+ hints:["Compare \"10\" and \"2\" as words in a dictionary. Which comes first?","Without a comparator, sort() stringifies: \"10\" &lt; \"2\" because '1' &lt; '2'."],
+ explanation:"JavaScript's default sort converts elements to strings and compares UTF-16 code units, so \"10\" sorts before \"2\". A numeric comparator, (a, b) => a - b, tells sort how numbers should order.",
+ fix:"scores.sort((a, b) => a - b); // [2, 3, 10, 25]"},
+{id:"list-alias",title:"Editing the copy edits the original",lang:"Python",category:"Collections",difficulty:"medium",
+ scenario:"A student makes a “backup” of their playlist, deletes a song from the backup, and the original loses it too.",
+ code:"playlist = [\"lofi\", \"jazz\", \"rock\"]\nbackup = playlist\nbackup.remove(\"jazz\")\nprint(playlist)  # ['lofi', 'rock'] ?!",
+ question:"What actually happened, and how do you make a real copy?",
+ options:["remove() deletes from every list with that value; use pop() instead","backup = playlist copies the reference, not the list; use backup = playlist.copy() (or list(playlist))","Python lists are immutable, so remove() edits all versions","The print statement caches the old list; restart the program"],
+ answer:1,
+ hints:["Does assignment copy the object, or just the name tag pointing at it?","Both names point at the same list object. Mutating through one name is visible through the other."],
+ explanation:"Assignment binds a second name to the same list object — no copy is made. playlist.copy() (or list(playlist) / playlist[:]) creates a new list with the same items, so edits stay separate. Note it is a shallow copy: nested lists would still be shared.",
+ fix:"backup = playlist.copy()"},
+{id:"closure-var",title:"Three timers, one number",lang:"JavaScript",category:"Functions & scope",difficulty:"hard",
+ scenario:"A countdown helper should log 0, 1, 2. Instead it logs 3, 3, 3 — every single time.",
+ code:"for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 100);\n}",
+ question:"Why do all three callbacks print 3, and what is the cleanest fix?",
+ options:["setTimeout rounds delays up, so all callbacks merge into one","console.log caches its first argument; pass i as a string","var is function-scoped, so all callbacks share one i that ends at 3; declare i with let for a fresh binding per iteration","The loop finishes before timers run, so i should be decremented"],
+ answer:2,
+ hints:["How many i variables exist here — one per iteration, or one total?","var hoists to the function: a single i, shared by every closure, holding its final value 3 when timers fire."],
+ explanation:"With var there is one i for the whole loop; by the time the timers fire it equals 3, and every closure reads that same variable. let creates a new binding per iteration, so each callback captures its own i.",
+ fix:"for (let i = 0; i < 3; i++) { setTimeout(() => console.log(i), 100); }"},
+{id:"string-immutable",title:"The rename that renamed nothing",lang:"Python",category:"Strings",difficulty:"easy",
+ scenario:"A script should fix a typo in a filename, but the file keeps its old, misspelled name.",
+ code:"name = \"recieve_report.txt\"\nname.replace(\"recieve\", \"receive\")\nprint(name)  # still 'recieve_report.txt'",
+ question:"Why didn't replace() change name?",
+ options:["replace() only works on filenames without underscores","Strings are immutable: replace() returns a new string that must be assigned back","The typo must be fixed with rename() from the os module first","print() shows the cached original value"],
+ answer:1,
+ hints:["Can a Python string ever be modified in place?","replace() builds and returns a new string; if you don't keep it, it's thrown away."],
+ explanation:"Python strings are immutable — methods like replace(), upper() and strip() return new strings and leave the original untouched. You must assign the result: name = name.replace(...).",
+ fix:"name = name.replace(\"recieve\", \"receive\")"},
+{id:"binary-search",title:"The search that never ends",lang:"Python",category:"Loops & bounds",difficulty:"hard",
+ scenario:"Binary search works for most inputs, but searching for a value smaller than everything hangs forever.",
+ code:"def find(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            lo = mid          # move right\n        else:\n            hi = mid - 1      # move left\n    return -1",
+ question:"Which line can fail to shrink the search range?",
+ options:["mid = (lo + hi) // 2 should use / instead of //","lo = mid can leave lo unchanged when mid == lo; it must be lo = mid + 1","hi = mid - 1 should be hi = mid so nothing is skipped","while lo &lt;= hi should be while lo &lt; hi"],
+ answer:1,
+ hints:["Trace nums=[5], target=9. What are lo, hi and mid each round?","When lo == hi == mid and nums[mid] &lt; target, lo = mid changes nothing — infinite loop."],
+ explanation:"Each step must exclude mid, because nums[mid] is already known not to be the target. lo = mid keeps mid in range; when lo == mid the range never shrinks and the loop spins forever. lo = mid + 1 guarantees progress, mirroring hi = mid - 1.",
+ fix:"lo = mid + 1"},
+{id:"missing-base",title:"Recursion with no floor",lang:"Python",category:"Functions & scope",difficulty:"medium",
+ scenario:"A factorial function crashes with RecursionError for every input, even tiny ones.",
+ code:"def factorial(n):\n    return n * factorial(n - 1)\n\nprint(factorial(3))  # RecursionError",
+ question:"What is missing?",
+ options:["A global variable to store the running product","A base case: if n &lt;= 1: return 1, so the recursion can stop","factorial must be defined after the print statement","n should increase (n + 1) so it reaches a limit"],
+ answer:1,
+ hints:["factorial(3) calls factorial(2), which calls… when does it ever stop?","Without a stopping condition, n decreases past 0 forever: 3, 2, 1, 0, -1, …"],
+ explanation:"Every recursive function needs a base case that returns without recursing. Here n keeps decreasing past zero, stacking calls until Python's recursion limit stops it. Adding if n &lt;= 1: return 1 gives the recursion a floor.",
+ fix:"def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)"},
+{id:"map-no-return",title:"A list full of undefined",lang:"JavaScript",category:"Collections",difficulty:"medium",
+ scenario:"Doubling prices for a sale produces [undefined, undefined, undefined] instead of new prices.",
+ code:"const prices = [5, 10, 15];\nconst doubled = prices.map((p) => {\n  p * 2;\n});\nconsole.log(doubled);",
+ question:"Why is every element undefined?",
+ options:["map() cannot do arithmetic; use forEach and push instead","Braces make it a function body, so without return the callback returns undefined; add return p * 2 (or drop the braces)","prices must be sorted before mapping","p is a string, so p * 2 is NaN, shown as undefined"],
+ answer:1,
+ hints:["With curly braces, what does an arrow function return by default?","p * 2; computes a value and discards it. map collects return values — all undefined."],
+ explanation:"An arrow function with a brace body needs an explicit return. The expression p * 2 is evaluated and thrown away, so map collects undefined for each element. Either add return, or use the implicit-return form (p) => p * 2.",
+ fix:"const doubled = prices.map((p) => p * 2);"},
+{id:"dict-keyerror",title:"One missing key crashes the report",lang:"Python",category:"Conditionals",difficulty:"medium",
+ scenario:"A word counter crashes on the very first word of every document.",
+ code:"counts = {}\nfor word in [\"the\", \"cat\", \"the\"]:\n    counts[word] += 1\nprint(counts)  # KeyError: 'the'",
+ question:"Why does the first word crash, and what is the idiomatic fix?",
+ options:["Dictionaries cannot hold integer values; store strings instead","counts[word] += 1 reads the key before it exists; use counts[word] = counts.get(word, 0) + 1","The list must be sorted so duplicates are adjacent","+= is not allowed on dictionary values; use counts[word] = counts[word] + 1 (same crash)"],
+ answer:1,
+ hints:["counts[word] += 1 first reads counts[word]. What is there before any word is added?","The key 'the' doesn't exist yet, so reading it raises KeyError before the addition."],
+ explanation:"Augmented assignment reads the current value first, and a missing key raises KeyError. dict.get(word, 0) supplies a default of 0 for unseen words. (collections.Counter does this whole job in one line.)",
+ fix:"counts[word] = counts.get(word, 0) + 1"},
+{id:"await-missing",title:"The user object that is a Promise",lang:"JavaScript",category:"Async & logic",difficulty:"medium",
+ scenario:"A profile page greets “Hello, undefined”. The API works fine when tested on its own.",
+ code:"async function greet(id) {\n  const user = fetchUser(id); // async: returns a Promise\n  console.log(\"Hello, \" + user.name);\n}",
+ question:"What is user at the moment of the log, and what fixes it?",
+ options:["user is null until the network responds; check for null first","user is a pending Promise, which has no .name; add await before fetchUser(id)","fetchUser must be renamed with an async prefix to be awaitable","console.log stringifies objects, so user.name is hidden"],
+ answer:1,
+ hints:["An async function never returns the value directly. What does it return?","fetchUser(id) returns a Promise immediately; .name on a Promise is undefined. await unwraps it."],
+ explanation:"Calling an async function returns a Promise right away, not the eventual value. Without await, user is that Promise and user.name is undefined. const user = await fetchUser(id) pauses greet until the value arrives (greet is already async, so await is allowed).",
+ fix:"const user = await fetchUser(id);"}
+];
+
+var DEMO_IDS = ["off-by-one", "numeric-sort", "string-immutable"];
+
+function pickChallenges(mode) {
+  if (mode === "demo") {
+    return DEMO_IDS.map(function (id) {
+      return CHALLENGES.filter(function (c) { return c.id === id; })[0];
+    });
+  }
+  return CHALLENGES.slice();
+}
+
+function createSession(mode) {
+  return {
+    mode: mode === "demo" ? "demo" : "full",
+    items: pickChallenges(mode),
+    index: 0, score: 0, streak: 0, bestStreak: 0,
+    hintsUsed: 0, startedAt: Date.now(), finishedAt: null,
+    results: [],           // one entry per solved challenge
+    current: null          // per-challenge working state
+  };
+}
+
+function beginChallenge(session) {
+  session.current = { attempts: 0, hints: 0, solved: false, wrongPicks: [] };
+  return session.items[session.index] || null;
+}
+
+function useHint(session) {
+  var cur = session.current;
+  if (!cur || cur.solved || cur.hints >= HINT_COSTS.length) return null;
+  var cost = HINT_COSTS[cur.hints];
+  cur.hints += 1;
+  session.hintsUsed += 1;
+  return { text: session.items[session.index].hints[cur.hints - 1], cost: cost, hintNumber: cur.hints };
+}
+
+/* Returns {correct, points, bonus, firstTry} ; points only awarded on solve. */
+function answer(session, choice) {
+  var item = session.items[session.index];
+  var cur = session.current;
+  if (!item || !cur || cur.solved) return { correct: false, points: 0, bonus: 0, firstTry: false, ignored: true };
+  cur.attempts += 1;
+  if (choice !== item.answer) {
+    if (cur.wrongPicks.indexOf(choice) === -1) cur.wrongPicks.push(choice);
+    session.streak = 0;
+    return { correct: false, points: 0, bonus: 0, firstTry: false };
+  }
+  cur.solved = true;
+  var firstTry = cur.attempts === 1;
+  var hintCost = 0;
+  for (var i = 0; i < cur.hints; i++) hintCost += HINT_COSTS[i];
+  var points = Math.max(MIN_POINTS, BASE_POINTS - WRONG_COST * (cur.attempts - 1) - hintCost);
+  var bonus = 0;
+  if (firstTry) {
+    session.streak += 1;
+    if (session.streak > session.bestStreak) session.bestStreak = session.streak;
+    if (session.streak >= STREAK_THRESHOLD) bonus = STREAK_BONUS;
+  } else {
+    session.streak = 0;
+  }
+  session.score += points + bonus;
+  session.results.push({
+    id: item.id, title: item.title, category: item.category, lang: item.lang,
+    attempts: cur.attempts, hints: cur.hints, firstTry: firstTry,
+    points: points, bonus: bonus, maxPoints: BASE_POINTS
+  });
+  return { correct: true, points: points, bonus: bonus, firstTry: firstTry };
+}
+
+function advance(session) {
+  session.index += 1;
+  if (session.index >= session.items.length) {
+    session.finishedAt = Date.now();
+    return null;
+  }
+  return beginChallenge(session);
+}
+
+function maxScore(session) {
+  // base points for every challenge + streak bonuses for a perfect run
+  var n = session.items.length;
+  var bonuses = Math.max(0, n - STREAK_THRESHOLD + 1) * STREAK_BONUS;
+  return n * BASE_POINTS + bonuses;
+}
+
+function skillBreakdown(session) {
+  var byCat = {};
+  session.results.forEach(function (r) {
+    if (!byCat[r.category]) byCat[r.category] = { category: r.category, total: 0, firstTry: 0, points: 0, max: 0 };
+    var s = byCat[r.category];
+    s.total += 1; s.points += r.points; s.max += r.maxPoints;
+    if (r.firstTry) s.firstTry += 1;
+  });
+  return Object.keys(byCat).sort().map(function (k) {
+    var s = byCat[k];
+    s.pct = s.max ? Math.round(100 * s.points / s.max) : 0;
+    return s;
+  });
+}
+
+function gradeFor(pct) {
+  if (pct >= 90) return "S";
+  if (pct >= 80) return "A";
+  if (pct >= 65) return "B";
+  if (pct >= 50) return "C";
+  return "D";
+}
+
+function summarize(session) {
+  var total = session.results.length;
+  var firstTry = session.results.filter(function (r) { return r.firstTry; }).length;
+  var max = maxScore(session);
+  var pct = max ? Math.round(100 * session.score / max) : 0;
+  var skills = skillBreakdown(session);
+  var weakest = skills.slice().sort(function (a, b) { return a.pct - b.pct; })[0] || null;
+  return {
+    score: session.score, maxScore: max, pct: pct, grade: gradeFor(pct),
+    total: total, firstTry: firstTry,
+    firstTryPct: total ? Math.round(100 * firstTry / total) : 0,
+    bestStreak: session.bestStreak, hintsUsed: session.hintsUsed,
+    skills: skills, weakest: weakest
+  };
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { CHALLENGES: CHALLENGES, DEMO_IDS: DEMO_IDS, HINT_COSTS: HINT_COSTS,
+    createSession: createSession, beginChallenge: beginChallenge, useHint: useHint,
+    answer: answer, advance: advance, maxScore: maxScore, summarize: summarize, gradeFor: gradeFor };
+}
+</script>
+
+<script>
+"use strict";
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var session = null, selected = null, timerId = null;
+
+  function show(screen) {
+    ["start", "quiz", "report"].forEach(function (s) {
+      $("screen-" + s).hidden = s !== screen;
+    });
+    window.scrollTo(0, 0);
+  }
+  function fmtTime(ms) {
+    var s = Math.floor(ms / 1000);
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  function tick() {
+    if (session) $("hud-time").textContent = fmtTime(Date.now() - session.startedAt);
+  }
+
+  function start(mode) {
+    session = createSession(mode);
+    beginChallenge(session);
+    show("quiz");
+    clearInterval(timerId); timerId = setInterval(tick, 500); tick();
+    renderChallenge(true);
+  }
+
+  function renderChallenge(focusTitle) {
+    var item = session.items[session.index];
+    selected = null;
+    $("hud-mode").textContent = session.mode === "demo" ? "Quick demo (sample)" : "Full lab";
+    $("hud-pos").textContent = (session.index + 1) + " / " + session.items.length;
+    $("hud-score").textContent = session.score;
+    $("hud-streak").textContent = session.streak + (session.streak >= STREAK_THRESHOLD ? " 🔥" : "");
+    var pct = Math.round(100 * session.index / session.items.length);
+    $("progress-fill").style.width = pct + "%";
+    $("progress").setAttribute("aria-valuenow", pct);
+
+    $("q-meta").innerHTML =
+      '<span class="tag lang">' + item.lang + "</span>" +
+      '<span class="tag">' + item.category + "</span>" +
+      '<span class="tag diff-' + item.difficulty + '">' + item.difficulty + "</span>";
+    $("q-title").textContent = item.title;
+    $("q-scenario").textContent = item.scenario;
+    $("q-code").innerHTML = item.code.split("\n").map(function (line, i) {
+      var esc = line.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      return '<span class="ln">' + String(i + 1).padStart(2, " ") + " </span>" + esc;
+    }).join("\n");
+    $("q-question").textContent = item.question;
+
+    var box = $("q-options");
+    box.innerHTML = "";
+    item.options.forEach(function (opt, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "opt"; b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", "false"); b.dataset.index = i;
+      b.innerHTML = '<span class="key">' + "ABCD"[i] + "</span><span>" + opt + "</span>";
+      b.addEventListener("click", function () { select(i); });
+      box.appendChild(b);
+    });
+
+    $("hint-box").className = "feedback hintbox"; $("hint-box").innerHTML = "";
+    $("feedback").className = "feedback"; $("feedback").innerHTML = "";
+    updateHintBtn();
+    $("checkBtn").hidden = false; $("checkBtn").disabled = true;
+    $("nextBtn").hidden = true;
+    $("nextBtn").textContent = session.index === session.items.length - 1 ? "See my report →" : "Next bug →";
+    if (focusTitle) $("q-title").focus({ preventScroll: true });
+  }
+
+  function optionButtons() { return Array.prototype.slice.call($("q-options").children); }
+
+  function select(i) {
+    if (!session || session.current.solved) return;
+    var btn = optionButtons()[i];
+    if (!btn || btn.disabled) return;
+    selected = i;
+    optionButtons().forEach(function (b, j) { b.setAttribute("aria-checked", j === i ? "true" : "false"); });
+    $("checkBtn").disabled = false;
+  }
+
+  function updateHintBtn() {
+    var used = session.current.hints;
+    var btn = $("hintBtn");
+    if (used >= HINT_COSTS.length) { btn.disabled = true; btn.textContent = "No hints left"; }
+    else { btn.disabled = session.current.solved; btn.textContent = "Hint " + (used + 1) + " of 2 (−" + HINT_COSTS[used] + " pts)"; }
+  }
+
+  function showHint() {
+    var h = useHint(session);
+    if (!h) return;
+    var box = $("hint-box");
+    box.innerHTML += "<p><strong>Hint " + h.hintNumber + "</strong> <span class=\"muted\">(−" + h.cost + " pts)</span>: " + h.text + "</p>";
+    box.classList.add("show");
+    updateHintBtn();
+  }
+
+  function check() {
+    if (selected === null || session.current.solved) return;
+    var item = session.items[session.index];
+    var res = answer(session, selected);
+    var btns = optionButtons();
+    var fb = $("feedback");
+    if (!res.correct) {
+      btns[selected].classList.add("wrong");
+      btns[selected].disabled = true;
+      btns[selected].setAttribute("aria-checked", "false");
+      selected = null; $("checkBtn").disabled = true;
+      fb.className = "feedback show bad";
+      fb.innerHTML = "<h4>Not the root cause — yet.</h4><p>That fix doesn't address why the bug happens (−" +
+        WRONG_COST + " pts from this bug's value, streak reset). Re-read the symptom and try another option" +
+        (session.current.hints < HINT_COSTS.length ? ", or spend points on a hint." : ".") + "</p>";
+      $("hud-streak").textContent = "0";
+      return;
+    }
+    btns[item.answer].classList.add("correct");
+    btns.forEach(function (b) { b.disabled = true; });
+    $("hud-score").textContent = session.score;
+    $("hud-streak").textContent = session.streak + (session.streak >= STREAK_THRESHOLD ? " 🔥" : "");
+    var pct = Math.round(100 * (session.index + 1) / session.items.length);
+    $("progress-fill").style.width = pct + "%";
+    $("progress").setAttribute("aria-valuenow", pct);
+    fb.className = "feedback show good";
+    fb.innerHTML = "<h4>" + (res.firstTry ? "Clean fix — first try!" : "Fixed!") + " +" + res.points + " pts" +
+      (res.bonus ? " and a +" + res.bonus + " streak bonus" : "") + "</h4>" +
+      "<p>" + item.explanation + "</p>" +
+      '<p class="muted">The fix:</p><pre class="code" style="margin:6px 0 2px">' +
+      item.fix.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre>";
+    $("checkBtn").hidden = true;
+    $("nextBtn").hidden = false;
+    updateHintBtn();
+    $("nextBtn").focus({ preventScroll: true });
+  }
+
+  function next() {
+    var item = advance(session);
+    if (!item) { renderReport(); return; }
+    renderChallenge(true);
+  }
+
+  function renderReport() {
+    clearInterval(timerId);
+    var s = summarize(session);
+    show("report");
+    $("r-grade").textContent = s.grade;
+    $("r-pct").textContent = s.pct + "%";
+    $("r-grade-ring").style.setProperty("--pct", s.pct);
+    $("r-summary").textContent =
+      (session.mode === "demo" ? "Demo complete — " : "") +
+      "You fixed " + s.total + " of " + session.items.length + " bugs, " + s.firstTry +
+      " of them on the first try. " +
+      (s.grade === "S" || s.grade === "A" ? "That's sharp, production-grade debugging." :
+       s.grade === "B" ? "Solid instincts — a little polish and you're dangerous." :
+       "Every bug you wrestled with here is one you'll spot faster in real code.");
+    $("r-score").textContent = s.score + " / " + s.maxScore;
+    $("r-first").textContent = s.firstTry + " (" + s.firstTryPct + "%)";
+    $("r-streak").textContent = s.bestStreak;
+    $("r-hints").textContent = s.hintsUsed;
+    $("r-time").textContent = fmtTime((session.finishedAt || Date.now()) - session.startedAt);
+
+    $("r-skills").innerHTML = s.skills.map(function (sk) {
+      return '<div class="skill"><div class="row"><span>' + sk.category + "</span><span>" +
+        sk.firstTry + "/" + sk.total + " first-try · " + sk.pct + '%</span></div>' +
+        '<div class="bar"><i style="width:' + sk.pct + '%"></i></div></div>';
+    }).join("");
+    $("r-advice").textContent = s.weakest
+      ? "Next step: your softest area was " + s.weakest.category + " (" + s.weakest.pct +
+        "% of its points). Re-run the lab and slow down on those bugs — say out loud what each line does before choosing."
+      : "";
+
+    $("r-review").innerHTML = session.results.map(function (r) {
+      var item = CHALLENGES.filter(function (c) { return c.id === r.id; })[0];
+      return '<details class="review"><summary><span class="' + (r.firstTry ? "ok" : "miss") + '">' +
+        (r.firstTry ? "✓ first try" : "↻ " + r.attempts + " attempts") + "</span> · " + r.title +
+        " <span style='color:var(--muted)'>(" + r.lang + " · +" + (r.points + r.bonus) + " pts" +
+        (r.hints ? ", " + r.hints + " hint" + (r.hints > 1 ? "s" : "") : "") + ")</span></summary>" +
+        "<p>" + item.explanation + '</p><pre class="code">' +
+        item.fix.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</pre></details>";
+    }).join("");
+    $("r-title").focus({ preventScroll: true });
+  }
+
+  $("startFull").addEventListener("click", function () { start("full"); });
+  $("startDemo").addEventListener("click", function () { start("demo"); });
+  $("hintBtn").addEventListener("click", showHint);
+  $("checkBtn").addEventListener("click", check);
+  $("nextBtn").addEventListener("click", next);
+  $("quitBtn").addEventListener("click", function () {
+    clearInterval(timerId);
+    if (session && session.results.length) { session.finishedAt = Date.now(); renderReport(); }
+    else show("start");
+  });
+  $("restartBtn").addEventListener("click", function () { start(session ? session.mode : "full"); });
+  $("homeBtn").addEventListener("click", function () { show("start"); });
+  $("homeLink").addEventListener("click", function (e) { e.preventDefault(); clearInterval(timerId); show("start"); });
+  $("copyBtn").addEventListener("click", function () {
+    var s = summarize(session);
+    var text = "CodeSteps debugging report: grade " + s.grade + " (" + s.pct + "%), score " +
+      s.score + "/" + s.maxScore + ", " + s.firstTry + "/" + s.total +
+      " first-try, best streak " + s.bestStreak + ", hints used " + s.hintsUsed + ".";
+    function done() { $("copy-note").textContent = "Summary copied to clipboard."; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { $("copy-note").textContent = text; });
+    } else { $("copy-note").textContent = text; }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var quizVisible = !$("screen-quiz").hidden;
+    var reportVisible = !$("screen-report").hidden;
+    if (reportVisible && (e.key === "r" || e.key === "R")) { start(session ? session.mode : "full"); return; }
+    if (!quizVisible || !session) return;
+    var k = e.key.toLowerCase();
+    if (k >= "1" && k <= "4") select(Number(k) - 1);
+    else if (k >= "a" && k <= "d") select(k.charCodeAt(0) - 97);
+    else if (k === "h") showHint();
+    else if (e.key === "Enter") {
+      if (!$("nextBtn").hidden) { e.preventDefault(); next(); }
+      else if (!$("checkBtn").disabled && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); check(); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
